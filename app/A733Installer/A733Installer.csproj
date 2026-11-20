@@ -11,7 +11,7 @@
     <AssemblyName>A733-Windows-Installer</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <Product>Windows 11 for Orange Pi 4 Pro - SD card installer</Product>
     <Description>Prepares a microSD card that installs Windows 11 ARM64 on an Orange Pi 4 Pro (Allwinner A733)</Description>
     <Copyright>Orange Pi 4 Pro A733 Windows port contributors, MIT license</Copyright>

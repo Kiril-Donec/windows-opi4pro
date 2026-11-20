@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -11,7 +11,7 @@ namespace A733Installer
     static class Proc
     {
         /// <summary>Run a console tool, return exit code; output lines go to the log.</summary>
-        public static int Run(string file, string args, Action<string> log, out string output, string stdin = null)
+        public static int Run(string file, string args, Action<string> log, out string output, string stdin = null, Action<string> onLine = null)
         {
             var psi = new ProcessStartInfo(file, args)
             {
@@ -27,6 +27,7 @@ namespace A733Installer
                     if (e.Data == null) return;
                     lock (sb) sb.AppendLine(e.Data);
                     var line = e.Data.TrimEnd();
+                    onLine?.Invoke(line);
                     // DISM progress bars ("[====  50.0%  ]") are noise in the log
                     if (log != null && line.Length > 0 && !line.TrimStart().StartsWith("[")) log(line);
                 };

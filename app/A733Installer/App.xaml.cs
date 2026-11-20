@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Reflection;
 using System.Windows;
@@ -23,7 +23,7 @@ namespace A733Installer
         {
             Args = e.Args;
             // Without the window (tests / scripting):
-            //   --run --disk N --source <iso|folder> --index I [--log file] [--allow-virtual] [--skip-image]
+            //   --run --disk N --source <iso|folder> --index I [--apply-on-board] [--log file] [--allow-virtual] [--skip-image]
             if (Has("--run"))
             {
                 var log = Value("--log") ?? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "a733-installer-run.log");
@@ -35,7 +35,7 @@ namespace A733Installer
                     inst.Run(new InstallOptions
                     {
                         Disk = uint.Parse(Value("--disk")), Source = Value("--source"), Index = int.Parse(Value("--index")),
-                        AllowVirtual = Has("--allow-virtual"), SkipInstallImage = Has("--skip-image"),
+                        AllowVirtual = Has("--allow-virtual"), SkipInstallImage = Has("--skip-image"), ApplyOnPc = !Has("--apply-on-board"),
                     }, System.Threading.CancellationToken.None);
                 }
                 catch (Exception ex) { L("ERROR: " + ex); code = 1; }

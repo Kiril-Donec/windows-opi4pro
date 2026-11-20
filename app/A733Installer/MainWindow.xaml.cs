@@ -105,9 +105,12 @@ namespace A733Installer
             IsoBtn.Content = T("Iso"); FolderBtn.Content = T("Folder");
             if (SourceText.Tag as string != "set") SourceText.Text = T("NotSelected");
             S3Title.Text = T("S3Title"); S3Hint.Text = T("S3Hint");
+            S4Title.Text = T("S4Title"); S4Hint.Text = T("S4Hint");
+            OptPcTitle.Text = T("OptPcTitle"); OptPcText.Text = T("OptPcText");
+            OptBoardTitle.Text = T("OptBoardTitle"); OptBoardText.Text = T("OptBoardText");
             AgreeText.Text = T("Agree"); StartBtn.Content = T("Start");
             if (statusKey != null) Status.Text = string.Format(T(statusKey), statusArg ?? "");
-            DoneHead.Text = T("DoneHead"); DoneText.Text = T("DoneText"); FailHead.Text = T("FailHead");
+            DoneHead.Text = T("DoneHead"); DoneText.Text = T(OnPc ? "DoneTextPc" : "DoneTextBoard"); FailHead.Text = T("FailHead");
             LogExpander.Header = T("Details"); LogBtn.Content = T("OpenLog"); CloseBtn.Content = T("Close");
             if (phase != "setup") RenderProgress();
         }
@@ -120,6 +123,8 @@ namespace A733Installer
             Anim.SlideX(LangThumbX, lang == "en" ? 0 : 38);
             Anim.CrossFade(ApplyLang, HeadText, phase == "setup" ? (UIElement)SetupPage : ProgressPage);
         }
+
+        bool OnPc => OptPc.IsChecked == true;
 
         void SetStatus(string key, string arg = null)
         {
@@ -135,6 +140,7 @@ namespace A733Installer
             StepBadge(Num1, Num1Text, "1", DiskBox.SelectedIndex >= 0);
             StepBadge(Num2, Num2Text, "2", source != null);
             StepBadge(Num3, Num3Text, "3", source != null && EditionBox.SelectedIndex >= 0);
+            StepBadge(Num4, Num4Text, "4", source != null && EditionBox.SelectedIndex >= 0 && DiskBox.SelectedIndex >= 0);
         }
 
         // step number circle: orange number, or a green check once the step is done
@@ -226,7 +232,7 @@ namespace A733Installer
             }
             for (int i = 0; i < labels.Count; i++)
             {
-                labels[i].Text = T("Step" + i);
+                labels[i].Text = i == 5 && OnPc ? T("Step5Pc") : T("Step" + i);
                 bool done = phase == "done" || i < current;
                 if (done) { icons[i].Text = "\u2714"; icons[i].Foreground = Green; labels[i].Foreground = Dark; labels[i].FontWeight = FontWeights.Normal; }
                 else if (i == current && phase == "fail") { icons[i].Text = "\u2716"; icons[i].Foreground = Red; labels[i].Foreground = DarkRed; labels[i].FontWeight = FontWeights.SemiBold; }
@@ -238,9 +244,9 @@ namespace A733Installer
                 case "done": ProgTitle.Text = T("DoneTitle"); ProgSub.Text = T("DoneSub"); ProgText.Text = " "; break;
                 case "fail": ProgTitle.Text = T("FailTitle"); ProgSub.Text = logPath; ProgText.Text = " "; FailText.Text = error; break;
                 default:
-                    ProgTitle.Text = T("ProgTitle"); ProgSub.Text = T("ProgSub");
-                    ProgText.Text = current == 5 && pct.HasValue ? string.Format(T("Copying"), pct.Value)
-                                  : current >= 0 ? T("Step" + current) + "..." : T("Starting");
+                    ProgTitle.Text = T("ProgTitle"); ProgSub.Text = T(OnPc ? "ProgSubPc" : "ProgSub");
+                    ProgText.Text = current == 5 && pct.HasValue ? string.Format(T(OnPc ? "Unpacking" : "Copying"), pct.Value)
+                                  : current >= 0 ? (current == 5 && OnPc ? T("Step5Pc") : T("Step" + current)) + "..." : T("Starting");
                     break;
             }
         }
@@ -262,7 +268,7 @@ namespace A733Installer
             var ed = editions[EditionBox.SelectedIndex];
             if (!await Ask(T("DlgEraseTitle"), string.Format(T("DlgEraseText"), ed.Name), d.ToString(), T("DlgEraseYes"), T("Cancel")))
                 return;
-            var o = new InstallOptions { Disk = d.Number, Source = source, Index = ed.Index, AllowVirtual = allowVirtual, SkipInstallImage = App.Has("--skip-image") };
+            var o = new InstallOptions { Disk = d.Number, Source = source, Index = ed.Index, AllowVirtual = allowVirtual, SkipInstallImage = App.Has("--skip-image"), ApplyOnPc = OnPc };
             phase = "run"; current = -1; pct = null; running = true;
             SetupPage.Visibility = Visibility.Collapsed;
             BuildSteps(); RenderProgress();

@@ -240,6 +240,48 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <!-- a selectable card with a radio dot -->
+    <Style x:Key="Choice" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Bd" CornerRadius="8" BorderThickness="1.5" Padding="11,9">
+              <Border.Background><SolidColorBrush x:Name="cbg" Color="White"/></Border.Background>
+              <Border.BorderBrush><SolidColorBrush x:Name="cbd" Color="#D1D5DB"/></Border.BorderBrush>
+              <DockPanel>
+                <Grid DockPanel.Dock="Left" Width="18" Height="18" Margin="0,1,10,0" VerticalAlignment="Top">
+                  <Ellipse Stroke="#9CA3AF" StrokeThickness="1.5" Fill="White" x:Name="Ring"/>
+                  <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#EA580C" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform><ScaleTransform x:Name="dotSc" ScaleX="0" ScaleY="0"/></Ellipse.RenderTransform>
+                  </Ellipse>
+                </Grid>
+                <ContentPresenter/>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard><ColorAnimation Storyboard.TargetName="cbg" Storyboard.TargetProperty="Color" To="#FFF7ED" Duration="0:0:0.15"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard><ColorAnimation Storyboard.TargetName="cbg" Storyboard.TargetProperty="Color" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Ring" Property="Stroke" Value="#EA580C"/>
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <ColorAnimation Storyboard.TargetName="cbd" Storyboard.TargetProperty="Color" To="#EA580C" Duration="0:0:0.15"/>
+                  <DoubleAnimation Storyboard.TargetName="dotSc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+                  <DoubleAnimation Storyboard.TargetName="dotSc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <ColorAnimation Storyboard.TargetName="cbd" Storyboard.TargetProperty="Color" Duration="0:0:0.15"/>
+                  <DoubleAnimation Storyboard.TargetName="dotSc" Storyboard.TargetProperty="ScaleX" To="0" Duration="0:0:0.12"/>
+                  <DoubleAnimation Storyboard.TargetName="dotSc" Storyboard.TargetProperty="ScaleY" To="0" Duration="0:0:0.12"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Danger" TargetType="Button">
       <Setter Property="Padding" Value="20,8"/>
       <Setter Property="Foreground" Value="White"/>
@@ -345,6 +387,30 @@
             <TextBlock x:Name="S3Title" FontWeight="SemiBold" FontSize="14"/>
             <TextBlock x:Name="S3Hint" Foreground="#6B7280" Margin="0,1,0,8"/>
             <ComboBox x:Name="EditionBox" Height="32" VerticalContentAlignment="Center"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <DockPanel>
+          <Border x:Name="Num4" Style="{StaticResource Num}"><TextBlock x:Name="Num4Text" Text="4" Foreground="#C2410C" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+          <StackPanel>
+            <TextBlock x:Name="S4Title" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock x:Name="S4Hint" Foreground="#6B7280" Margin="0,1,0,8"/>
+            <UniformGrid Columns="2">
+              <RadioButton x:Name="OptPc" GroupName="Where" Style="{StaticResource Choice}" Margin="0,0,5,0" IsChecked="True">
+                <StackPanel>
+                  <TextBlock x:Name="OptPcTitle" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="OptPcText" Foreground="#6B7280" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton x:Name="OptBoard" GroupName="Where" Style="{StaticResource Choice}" Margin="5,0,0,0">
+                <StackPanel>
+                  <TextBlock x:Name="OptBoardTitle" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="OptBoardText" Foreground="#6B7280" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+              </RadioButton>
+            </UniformGrid>
           </StackPanel>
         </DockPanel>
       </Border>

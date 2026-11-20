@@ -94,6 +94,7 @@ namespace A733Installer
         public int EspMiB = 1024;
         public bool AllowVirtual;
         public bool SkipInstallImage;   // developer test
+        public bool ApplyOnPc = true;   // unpack Windows on this PC (fast) instead of on the board
     }
 
     /// <summary>Stage 1 on the PC: the same steps as installer/Install-A733Windows.ps1.</summary>
@@ -102,7 +103,7 @@ namespace A733Installer
         public const int StepCount = 7;
         public Action<int> Step = _ => { };          // 0..6
         public Action<string> Log = _ => { };
-        public Action<double> Percent = _ => { };    // copy of the Windows image
+        public Action<double> Percent = _ => { };    // step 5: copy or DISM apply of the Windows image
 
         void Say(string s) => Log(s);
 
@@ -161,7 +162,8 @@ namespace A733Installer
 
                     Step(5);
                     Directory.CreateDirectory($@"{W}:\a733install");
-                    if (o.SkipInstallImage) Say("TEST: install image NOT copied");
+                    if (o.SkipInstallImage) Say("TEST: install image NOT copied / applied");
+                    else if (o.ApplyOnPc) ApplyImage(install, o.Index, W);   // the board then only adds drivers + boot files
                     else CopyWithProgress(install, $@"{W}:\a733install\{Path.GetFileName(install)}", cancel);
                     File.WriteAllText($@"{W}:\a733install\config.cmd", $"set IMG={Path.GetFileName(install)}\r\nset IDX={o.Index}\r\n");
                     File.WriteAllText($@"{W}:\a733install\a733.tag", "A733 installer Windows partition");
@@ -277,6 +279,27 @@ namespace A733Installer
             Directory.CreateDirectory(dst);
             foreach (var f in Directory.GetFiles(src)) File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
             foreach (var d in Directory.GetDirectories(src)) CopyDir(d, Path.Combine(dst, Path.GetFileName(d)));
+        }
+
+        /// <summary>DISM /Apply-Image on this PC straight to the card (x64 DISM can apply an ARM64
+        /// image; it cannot add drivers to it, the board does that). Progress from DISM's bar.</summary>
+        void ApplyImage(string image, int index, char W)
+        {
+            Say($"unpacking Windows on this PC to {W}: (DISM /Apply-Image /Compact)");
+            int last = -1;
+            var code = Proc.Run(Proc.Sys("dism.exe"), $"/English /Apply-Image /ImageFile:\"{image}\" /Index:{index} /ApplyDir:{W}:\\ /Compact", Say, out var output, null,
+                line =>
+                {
+                    var m = Regex.Match(line, @"(\d{1,3}(?:\.\d)?)%");
+                    if (m.Success && line.TrimStart().StartsWith("["))
+                    {
+                        double p = double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                        if ((int)(p * 10) != last) { last = (int)(p * 10); Percent(p); }
+                    }
+                });
+            if (code != 0) throw new IOException($"DISM could not unpack Windows (exit code {code}). See the details.");
+            if (!File.Exists($@"{W}:\Windows\System32\config\SYSTEM")) throw new IOException("DISM finished but there is no Windows on the card");
+            Say("Windows unpacked on the card");
         }
 
         void CopyWithProgress(string src, string dst, CancellationToken cancel)

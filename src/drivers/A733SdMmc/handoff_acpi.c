@@ -2,7 +2,7 @@
 #include "A733SdMmc.h"
 #include "handoff_acpi.h"
 #include <acpiioct.h>
-#include "../Shared/sd_handoff_wire.h"
+#include "Shared/sd_handoff_wire.h"
 
 NTSTATUS A733VerifyFirmwareHandoff(PVOID PrivateExtension)
 {

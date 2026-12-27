@@ -49,9 +49,12 @@ Windows runs in **test mode** (a watermark in the corner), because the A733 driv
 ## Install
 
 > [!IMPORTANT]
-> The automatic installer is **new and has not yet been run end-to-end on a board**.
-> It was tested on a virtual disk on a PC, and every step it automates was done by hand on the real
-> board. If you try it, please open an issue with the result (a photo of the screen helps).
+> **Do not use installer 0.2.0**: Windows does not boot after it (error `0xc0000221`). Use 0.2.1 or newer.
+>
+> Tested on a real board: writing the card with the installer, unpacking Windows **on the Orange Pi**, first
+> boot into the Windows setup screens, Ethernet. Unpacking **on this PC** (the default, much faster) is new
+> and has **not been tested on a real card yet**: if it fails, choose *On the Orange Pi*.
+> Please open an issue with your result (a photo of the screen helps).
 
 ![Installer window](docs/installer-setup-en.png)
 
@@ -63,16 +66,18 @@ Windows runs in **test mode** (a watermark in the corner), because the A733 driv
 2. Insert the SD card into the PC.
 3. Run the exe and allow administrator access. The exe is not code-signed, so Windows SmartScreen may
    say *"Windows protected your PC"*: press **More info → Run anyway**.
-4. In the window choose the SD card, the ISO (or folder) and the edition (Pro is selected by default),
-   tick the checkbox and press **Write card**. It takes 5–15 minutes, mostly copying the image.
+4. In the window choose the SD card, the ISO (or folder), the edition (Pro is selected by default) and
+   **where to unpack Windows**: on this PC (about 10–25 minutes) or on the Orange Pi (the PC only copies
+   the image, 5–10 minutes). Tick the checkbox and press **Write card**.
 5. Put the card into the Orange Pi, connect HDMI, keyboard and mouse (white USB port), power on.
-6. A blue screen *"Orange Pi 4 Pro Windows installer, stage 2"* appears. It installs Windows **by itself
-   (20–60 minutes)** and reboots. Do not power off the board during this time.
+6. A blue screen *"Orange Pi 4 Pro Windows installer, stage 2"* appears. It finishes **by itself**
+   and reboots: a few minutes if the PC unpacked Windows, 1–4 hours if the board does it (the progress
+   can stay empty for a long time at the start). Do not power off the board during this time.
 7. The normal Windows setup screens follow. If there is no network, choose
    *"I don't have internet"*.
 
-**Command line:** the same exe works without the window (run it from an administrator terminal):
-command line:
+**Command line:** the same exe works without the window (run it from an administrator terminal;
+add `--apply-on-board` to unpack Windows on the board):
 
 ```powershell
 .\A733-Windows-Installer.exe --run --disk 2 --source D:\Win11_Arm64.iso --index 6 --log C:\a733-install.log
@@ -89,9 +94,10 @@ On the PC (`app/A733Installer`):
 3. formats a 1 GiB EFI partition and the Windows partition;
 4. puts the Windows Setup WinPE (`boot.wim` from your ISO) on the EFI partition, adding the A733 drivers
    and a script (`installer/winpe/install.cmd`) that replaces Windows Setup;
-5. copies `install.wim`/`install.esd` to the Windows partition.
+5. unpacks Windows to the Windows partition with `DISM /Compact`, or only copies `install.wim`/`install.esd`
+   there if you chose to unpack on the board.
 
-On the board, the script loads the SD driver, applies Windows with `DISM /Compact`, adds the drivers,
+On the board, the script loads the SD driver, unpacks Windows if the PC has not done it, adds the drivers,
 turns off hibernation (otherwise *Shut down* hangs) and a few services that write to the card,
 runs `bcdboot`, enables test signing and reboots.
 
@@ -120,8 +126,8 @@ runs `bcdboot`, enables test signing and reboots.
 
 - **Installer exe**: `dotnet build -c Release` in `app/A733Installer` (.NET SDK 8 or newer on Windows).
 - **UEFI**: see `src/uefi/build-v60.sh` (Linux/WSL, EDK2 + clang).
-- **Drivers**: Visual Studio 2022+ with the WDK, `build-driver.ps1` in each driver folder, then
-  `sign-package.ps1` with your own test certificate.
+- **Drivers**: Visual Studio 2022+ with the WDK, `build-driver.ps1` in each driver folder
+  (use `-HighSpeed` for the SD driver: 50 MHz instead of 25), then `sign-package.ps1` with your own test certificate.
 
 ## Known problems
 

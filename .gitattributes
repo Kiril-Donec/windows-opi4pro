@@ -10,3 +10,5 @@ src/uefi/**/*.cmd text eol=lf
 *.sys binary
 *.cat binary
 *.cer binary
+# Signed driver packages: the catalog holds a hash of every byte, never convert line endings
+drivers/** -text
